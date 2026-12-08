@@ -209,6 +209,22 @@ def test_inclusive_flat_discount_is_grossed_up():
     assert line_discount_label(item, "INR", tax_inclusive=True) == "Disc: ₹35.40 off"
 
 
+def test_percentage_that_rounds_to_no_money_prints_no_discount():
+    item = make_item(
+        unit_price="2.77",
+        gst_rate="28.00",
+        taxable_amount="2.16",
+        tax_amount="0.61",
+        line_total="2.77",
+        discount_type="percentage",
+        discount_value="0.01",
+    )
+    assert line_discount_label(item, "INR", tax_inclusive=True) == ""
+
+    html = render_invoice(item, tax_inclusive=True)
+    assert "Disc:" not in html
+
+
 def test_inclusive_gross_discount_agrees_with_the_printed_amount():
     item = make_item(
         quantity="3",

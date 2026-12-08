@@ -136,10 +136,13 @@ def line_discount_label(
     ``tax_inclusive`` is the document's pricing mode and decides how the ex-GST
     discount is recovered. ``with_tax`` decides whether the printed amount
     includes GST; it defaults to ``tax_inclusive``. The thermal before-GST layout
-    asks for the ex-GST amount from a tax-inclusive document.
+    asks for the ex-GST amount from a tax-inclusive document. A percentage that
+    rounds to no money is not printed: no amount came off the line.
     """
     raw_value = float(item.discount_value or 0)
     if not item.discount_type or raw_value <= 0:
+        return ""
+    if item_discount_amount(item, tax_inclusive=tax_inclusive) <= 0:
         return ""
     if with_tax is None:
         with_tax = tax_inclusive
